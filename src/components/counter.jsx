@@ -2,50 +2,57 @@ import React, { Component } from "react";
 
 class Counter extends Component {
   render() {
+    const { counter, onIncrement, onDecrement, onDelete } = this.props;
+    const subtotal = counter.value * counter.price;
+    const isSelected = counter.value > 0;
+
     return (
-      <div>
-        <div className="row">
-          <div className="">
-            <span style={{ fontSize: 24 }} className={this.getBadgeClasses()}>
-              {this.formatCount()}
-            </span>
+      <div className={`counter-card ${isSelected ? "selected" : ""}`}>
+        <div className="counter-info">
+          <div className="counter-name">{counter.name}</div>
+          <div className="counter-price">
+            {counter.price.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })} / un
           </div>
-          <div className="">
+          {isSelected && (
+            <div className="counter-subtotal">
+              Subtotal:{" "}
+              <strong>
+                {subtotal.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}
+              </strong>
+            </div>
+          )}
+        </div>
+
+        <div className="counter-controls">
+          <button
+            className="ctrl-btn danger"
+            onClick={() => onDelete(counter.id)}
+            title="Remover item"
+          >
+            🗑️
+          </button>
+          <div className="qty-controls">
             <button
-              className="btn btn-secondary"
-              onClick={() => this.props.onIncrement(this.props.counter)}
+              className="qty-btn minus"
+              onClick={() => onDecrement(counter)}
+              disabled={counter.value === 0}
             >
-              <i className="fa fa-plus-circle" aria-hidden="true" />
+              −
             </button>
+            <span className={`qty-display ${counter.value === 0 ? "zero" : ""}`}>
+              {counter.value}
+            </span>
             <button
-              className="btn btn-info m-2"
-              onClick={() => this.props.onDecrement(this.props.counter)}
-              disabled={this.props.counter.value === 0 ? "disabled" : ""}
+              className="qty-btn plus"
+              onClick={() => onIncrement(counter)}
             >
-              <i className="fa fa-minus-circle" aria-hidden="true" />
-            </button>
-            <button
-              className="btn btn-danger"
-              onClick={() => this.props.onDelete(this.props.counter.id)}
-            >
-              <i className="fa fa-trash-o" aria-hidden="true" />
+              +
             </button>
           </div>
         </div>
       </div>
     );
   }
-
-  getBadgeClasses = () => {
-    let classes = "badge m-2 badge-";
-    classes += this.props.counter.value === 0 ? "warning" : "primary";
-    return classes;
-  };
-
-  formatCount = () => {
-    const { value } = this.props.counter;
-    return value === 0 ? "Zero" : value;
-  };
 }
 
 export default Counter;
